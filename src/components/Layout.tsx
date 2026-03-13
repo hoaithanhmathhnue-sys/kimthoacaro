@@ -1,17 +1,18 @@
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Home, Settings, Database, Brain, Menu, X, Key } from 'lucide-react';
+import { Home, Settings, Database, Brain, Menu, X, Key, UserCircle, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '../store/useStore';
 
 export default function Layout() {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { settings } = useStore();
+  const { settings, currentUser, logout } = useStore();
 
   const navItems = [
     { path: '/', label: 'Trang chủ', icon: Home },
     { path: '/admin', label: 'Quản trị', icon: Database },
     { path: '/settings', label: 'Cài đặt', icon: Settings },
+    { path: '/author', label: 'Tác giả', icon: UserCircle },
   ];
 
   return (
@@ -72,20 +73,40 @@ export default function Layout() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-100 hidden md:block">
+        {/* User Info + Logout */}
+        <div className="p-4 border-t border-slate-100 space-y-3">
+          {/* User info */}
+          <div className="flex items-center gap-3 px-3">
+            <img src="/avatar.jpg" alt="Avatar" className="w-9 h-9 rounded-full object-cover border-2 border-blue-100" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-slate-800 truncate">{currentUser}</p>
+              <p className="text-xs text-slate-400">THPT Hoàng Diệu</p>
+            </div>
+          </div>
+
+          {/* API Key status */}
           <Link
             to="/settings"
-            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${settings.apiKey
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 ${settings.apiKey
                 ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                 : 'bg-rose-50 text-rose-700 hover:bg-rose-100 animate-pulse'
               }`}
           >
-            <Key className="w-5 h-5" />
+            <Key className="w-4 h-4" />
             <div className="flex flex-col">
-              <span className="font-medium text-sm">API Key</span>
-              <span className="text-xs opacity-80">{settings.apiKey ? 'Đã kết nối' : 'Chưa cấu hình'}</span>
+              <span className="font-medium text-xs">API Key</span>
+              <span className="text-[10px] opacity-80">{settings.apiKey ? 'Đã kết nối' : 'Chưa cấu hình'}</span>
             </div>
           </Link>
+
+          {/* Logout button */}
+          <button
+            onClick={logout}
+            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-all duration-200"
+          >
+            <LogOut className="w-4 h-4" />
+            <span className="text-sm font-medium">Đăng xuất</span>
+          </button>
         </div>
       </aside>
 

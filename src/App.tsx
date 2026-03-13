@@ -5,8 +5,17 @@ import Dashboard from './pages/Dashboard';
 import Game from './pages/Game';
 import Admin from './pages/Admin';
 import Settings from './pages/Settings';
+import Author from './pages/Author';
+import Login from './pages/Login';
+import { useStore } from './store/useStore';
 
 export default function App() {
+  const { isAuthenticated } = useStore();
+
+  if (!isAuthenticated) {
+    return <Login />;
+  }
+
   return (
     <BrowserRouter>
       <ApiKeyModal />
@@ -16,9 +25,9 @@ export default function App() {
           <Route path="game/:subjectId" element={<Game />} />
           <Route path="admin" element={<Admin />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="author" element={<Author />} />
         </Route>
       </Routes>
     </BrowserRouter>
   );
 }
-

@@ -30,6 +30,8 @@ export interface Session {
 }
 
 export interface AppState {
+  isAuthenticated: boolean;
+  currentUser: string;
   subjects: Subject[];
   questions: Question[];
   sessions: Session[];
@@ -46,6 +48,8 @@ export interface AppState {
     model: string;
     boardSize: 4 | 5 | 6;
   };
+  login: (user: string, pass: string) => boolean;
+  logout: () => void;
   setApiKey: (key: string) => void;
   setModel: (model: string) => void;
   setBoardSize: (size: 4 | 5 | 6) => void;
@@ -237,6 +241,8 @@ function calculateProgress(sessions: Session[], subjects: Subject[], questions: 
 export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
+      isAuthenticated: false,
+      currentUser: '',
       subjects: initialDemoSubjects,
       questions: initialDemoQuestions,
       sessions: [],
@@ -253,6 +259,14 @@ export const useStore = create<AppState>()(
         model: 'gemini-2.5-flash',
         boardSize: 4,
       },
+      login: (user: string, pass: string) => {
+        if (user === 'Trần Thị Kim Thoa' && pass === '12345') {
+          set({ isAuthenticated: true, currentUser: user });
+          return true;
+        }
+        return false;
+      },
+      logout: () => set({ isAuthenticated: false, currentUser: '' }),
       setApiKey: (key) => set((state) => ({ settings: { ...state.settings, apiKey: key } })),
       setModel: (model) => set((state) => ({ settings: { ...state.settings, model } })),
       setBoardSize: (size) => set((state) => ({ settings: { ...state.settings, boardSize: size } })),
